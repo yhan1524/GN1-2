@@ -43,6 +43,7 @@ VITE_SUPABASE_ANON_KEY=내_anon_key
 1. [supabase.com](https://supabase.com)에서 새 프로젝트 생성
 2. 왼쪽 메뉴 **SQL Editor** → `supabase.sql` 파일 내용 붙여넣고 **Run**
 3. **Project Settings → API**에서 `Project URL`과 `anon`(또는 publishable) key를 복사해 `.env`에 입력
+4. (인증) **Authentication → Sign In / Providers → Email**이 켜져 있는지 확인. 테스트할 때 메일 인증 없이 바로 가입하려면 **Confirm email**을 끄면 됩니다.
 
 ## 배포 (Vercel)
 
@@ -59,9 +60,10 @@ VITE_SUPABASE_ANON_KEY=내_anon_key
 | --- | --- | --- |
 | `/` | HomePage | 소개 |
 | `/posts` | PostListPage | 목록 + 분류 필터 |
-| `/posts/new` | PostNewPage | 새 글 등록 |
-| `/posts/:id` | PostDetailPage | 상세 + 삭제 |
-| `/posts/:id/edit` | PostEditPage | 수정 |
+| `/posts/new` | PostNewPage | 새 글 등록 🔒 |
+| `/posts/:id` | PostDetailPage | 상세 + 삭제(로그인 시) |
+| `/posts/:id/edit` | PostEditPage | 수정 🔒 |
+| `/login` | LoginPage | 로그인 / 회원가입 |
 | `*` | NotFoundPage | 잘못된 주소 |
 
 ## 폴더 구조
@@ -105,7 +107,14 @@ src/
   1. 분류 필터 클릭 → 목록 변경
   2. 입력값 변경 → 미리보기·글자 수 변경
   3. 저장/삭제 성공 → 토스트 알림 표시
-- [x] 보너스: 전역 상태(Toast Context), 메모이제이션(`useMemo`, `useCallback`)
+- [x] 보너스: 전역 상태(Toast Context, Auth Context), 메모이제이션(`useMemo`, `useCallback`)
+- [x] 보너스: Supabase Auth 이메일 로그인 + 보호 라우트 (🔒 표시 페이지는 로그인하지 않으면 `/login`으로 이동, 로그인 후 원래 페이지로 복귀)
+
+### 인증 흐름
+
+1. `AuthContext`가 앱 시작 시 `getSession()`으로 로그인 여부 확인, `onAuthStateChange`로 로그인/로그아웃을 계속 감지해 `user` 상태 갱신
+2. `ProtectedRoute`가 `user`가 없으면 `<Navigate to="/login">`, 있으면 `<Outlet />`(안쪽 페이지) 렌더링
+3. `Header`와 상세 페이지는 `user` 유무에 따라 로그인/로그아웃 버튼, 수정/삭제 버튼을 다르게 표시
 
 ## 이렇게 설명할 수 있어요 (과제 목표 정리)
 

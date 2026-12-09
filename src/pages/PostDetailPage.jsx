@@ -4,6 +4,7 @@ import { usePost } from '../hooks/usePost.js';
 import { deletePost } from '../lib/postsApi.js';
 import { formatDate } from '../lib/utils.js';
 import { useToast } from '../context/ToastContext.jsx';
+import { useAuth } from '../context/AuthContext.jsx';
 import Button from '../components/Button.jsx';
 import Loading from '../components/Loading.jsx';
 import ErrorState from '../components/ErrorState.jsx';
@@ -13,6 +14,7 @@ export default function PostDetailPage() {
   const { id } = useParams(); // 주소 /posts/:id 의 id 값
   const navigate = useNavigate();
   const showToast = useToast();
+  const { user } = useAuth();
   const { post, loading, error, refetch } = usePost(id);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState('');
@@ -52,10 +54,15 @@ export default function PostDetailPage() {
 
       <div className="actions">
         <Link to="/posts" className="btn btn-secondary">목록</Link>
-        <Link to={`/posts/${post.id}/edit`} className="btn btn-primary">수정</Link>
-        <Button variant="danger" onClick={handleDelete} disabled={deleting}>
-          {deleting ? '삭제 중...' : '삭제'}
-        </Button>
+        {/* 로그인한 사용자에게만 수정/삭제 버튼 표시 */}
+        {user && (
+          <>
+            <Link to={`/posts/${post.id}/edit`} className="btn btn-primary">수정</Link>
+            <Button variant="danger" onClick={handleDelete} disabled={deleting}>
+              {deleting ? '삭제 중...' : '삭제'}
+            </Button>
+          </>
+        )}
       </div>
     </article>
   );

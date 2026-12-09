@@ -17,7 +17,7 @@ create policy "누구나 등록" on posts for insert with check (true);
 create policy "누구나 수정" on posts for update using (true) with check (true);
 create policy "누구나 삭제" on posts for delete using (true);
 
-grant select, insert, update, delete on table posts to anon;
+grant select, insert, update, delete on table posts to anon, authenticated;
 
 -- 3) (선택) 예시 데이터
 insert into posts (title, content, category) values
