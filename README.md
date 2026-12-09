@@ -3,8 +3,7 @@
 게시글을 **등록 / 조회 / 수정 / 삭제(CRUD)** 할 수 있는 간단한 게시판입니다.
 React의 컴포넌트·상태·이벤트·비동기 렌더링을 익히는 것이 목표입니다.
 
-- 배포 URL: `https://(배포 후 주소 입력)`
-- GitHub: `https://github.com/(내 아이디)/react-board`
+- 배포 URL: https://gn1-2.netlify.app/
 
 ## 기술 스택
 
