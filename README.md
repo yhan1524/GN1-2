@@ -5,7 +5,7 @@ React의 컴포넌트·상태·이벤트·비동기 렌더링을 익히는 것�
 
 - 배포 URL: https://gn1-2.netlify.app/
 
-![메인홈](images/screenshots/mainpage.png)
+![메인홈](images/mainpage.png)
 
 ## 기술 스택
 
@@ -16,6 +16,44 @@ React의 컴포넌트·상태·이벤트·비동기 렌더링을 익히는 것�
 | 백엔드 | Supabase (PostgreSQL) |
 | 스타일 | 순수 CSS |
 | 배포 | Vercel (또는 Netlify) |
+
+## 벡엔드 선정
+
+| 기준 | Supabase | Firebase (Firestore) |
+| --- | --- | --- |
+| 데이터 구조 | PostgreSQL 테이블 (행/열) | 문서(JSON) 컬렉션 |
+| 쿼리 방식 | SQL과 비슷한 체이닝 (`select`, `eq`, `order`) | 컬렉션/문서 참조 방식 |
+| 인증 | Supabase Auth 기본 제공 | Firebase Auth 기본 제공 |
+ 
+- **데이터가 표 형태로 정해져 있음**: 게시글은 제목, 내용, 분류, 작성일처럼 항목이 정해진 데이터라서 SQL 테이블로 다루는 편이 직관적이었습니다.
+- **코드가 읽기 쉬움**: `supabase.from('posts').select('*').eq('id', id)`처럼 SQL과 비슷하게 읽혀서 백엔드보다 **React 데이터 흐름 학습**에 집중할 수 있었습니다.
+- **인증까지 한 번에**: 보너스 과제인 로그인 기능을 같은 서비스(Supabase Auth)로 붙일 수 있었습니다.
+- **무료 플랜**으로 과제 범위를 충분히 감당할 수 있었습니다.
+ 
+## 연동 에러 사례
+ 
+### 1. SQL 재실행 시 정책 중복 에러
+ 
+- **문제**: 테이블 생성 SQL을 다시 실행하자 아래 에러가 발생했습니다.
+  ```
+  ERROR: 42710: policy "누구나 읽기" for table "posts" already exists
+  ```
+- **원인**: 처음 실행할 때 이미 만들어진 정책을 같은 이름으로 또 만들려고 했기 때문입니다.
+- **해결**: 필요한 `grant` 한 줄만 따로 실행했습니다. SQL 파일에는 `drop policy if exists`를 추가해 여러 번 실행해도 에러가 나지 않도록 바꿨습니다.
+ 
+### 2. 배포 환경에서 환경변수 누락
+ 
+- **문제**: 로컬에서는 `.env` 덕분에 잘 동작하지만, `.env`는 `.gitignore`에 있어서 GitHub에 올라가지 않으므로 Vercel에서는 값이 비어 있게 됩니다.
+- **해결**: Vercel의 **Settings → Environment Variables**에 `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`를 등록하고 다시 배포했습니다. 값이 없을 때 앱이 그냥 멈추지 않고 "환경변수가 설정되지 않았습니다"라는 에러 화면이 나오도록 처리해서 원인을 바로 알 수 있게 했습니다.
+ 
+### 3. 배포 후 상세 페이지에서 새로고침하면 404
+ 
+- **문제**: `/posts/3`에서 새로고침하면 Vercel이 해당 경로의 파일을 찾다가 404를 냈습니다.
+- **원인**: 이 주소는 React Router가 브라우저 안에서만 처리하는 경로이고, 서버에는 그런 파일이 없습니다.
+- **해결**: `vercel.json`에 모든 경로를 `index.html`로 보내는 rewrite 설정을 추가했습니다.
+  ```json
+  { "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }] }
+  ```
 
 ## 로컬 실행 방법
 
