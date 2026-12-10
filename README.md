@@ -5,6 +5,8 @@ React의 컴포넌트·상태·이벤트·비동기 렌더링을 익히는 것�
 
 - 배포 URL: https://gn1-2.netlify.app/
 
+![메인홈](images/screenshots/mainpage.png)
+
 ## 기술 스택
 
 | 구분 | 사용 기술 |
